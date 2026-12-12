@@ -19,6 +19,6 @@
   },
   "devDependencies": {
     "@wp-playground/cli": "3.1.68",
-    "adm-zip": "0.5.16"
+    "adm-zip": "0.6.1"
   }
 }
