@@ -1,0 +1,24 @@
+{
+  "name": "vendor-credential-desk-workspace",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Development, validation, packaging, and deployment tooling for the Vendor Credential Desk WordPress plugin.",
+  "license": "GPL-2.0-or-later",
+  "engines": {
+    "node": ">=20.0.0 <25"
+  },
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "test:php82": "node scripts/run-tests.mjs --php 8.2 --wp latest",
+    "test:php74": "node scripts/run-tests.mjs --php 7.4 --wp 6.5 --suites regression-r1,regression-r2,export-privacy",
+    "lint": "node scripts/run-playground.mjs tools/lint.php --php 8.2 --wp latest",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "release:check": "node scripts/check-release.mjs",
+    "dev": "node scripts/serve.mjs",
+    "deploy:ssh": "bash scripts/deploy-ssh.sh"
+  },
+  "devDependencies": {
+    "@wp-playground/cli": "3.1.68",
+    "adm-zip": "0.5.16"
+  }
+}

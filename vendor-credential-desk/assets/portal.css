@@ -1,0 +1,33 @@
+:root{color-scheme:light;--ink:#14213d;--muted:#566176;--line:#d7deea;--brand:#145388;--brand-dark:#0c3a63;--danger:#9d2424;--success:#14613a;--warn:#814607}
+*{box-sizing:border-box}
+body.vcd-portal-body{margin:0;background:#f2f5f9;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.vcd-portal-main{width:min(760px,100%);margin:0 auto;padding:28px 18px 48px}
+.vcd-portal-header{padding:8px 4px 18px}
+.vcd-portal-header h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.02em}
+.vcd-portal-header p{margin:6px 0;color:var(--muted)}
+.vcd-portal-eyebrow{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--brand)!important}
+.vcd-portal-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 16px;box-shadow:0 2px 8px rgba(20,33,61,.05)}
+.vcd-portal-card h2{font-size:20px;line-height:1.3;margin:0}
+.vcd-portal-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.vcd-portal-status{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.vcd-portal-status-missing,.vcd-portal-status-rejected,.vcd-portal-status-expired{color:var(--danger);background:#fff2f1}
+.vcd-portal-status-awaiting_review,.vcd-portal-status-expiring_soon,.vcd-portal-status-expiry_date_missing{color:var(--warn);background:#fff8e8}
+.vcd-portal-status-valid{color:var(--success);background:#eefaf2}
+.vcd-portal-muted{color:var(--muted);font-size:14px}
+.vcd-portal-correction{border-left:4px solid var(--danger);background:#fff4f3;padding:12px 14px;margin:14px 0;border-radius:3px}
+.vcd-portal-correction p{margin:5px 0 0}
+.vcd-portal-file-link{color:var(--brand-dark);font-weight:700;display:inline-block;padding:6px 0}
+.vcd-portal-upload{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.vcd-portal-upload label{display:block;font-weight:700;margin-bottom:7px}
+.vcd-portal-upload input[type=file]{display:block;width:100%;padding:12px;border:2px dashed #9aa9bd;border-radius:6px;background:#f8fafc;font:inherit}
+.vcd-portal-upload button{display:inline-block;width:100%;margin-top:14px;border:0;border-radius:6px;background:var(--brand);color:#fff;font:700 17px/1.2 inherit;padding:15px 18px;cursor:pointer}
+.vcd-portal-upload button:hover{background:var(--brand-dark)}
+.vcd-portal-upload button:focus-visible,.vcd-portal-file-link:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #e89b13;outline-offset:3px}
+.vcd-portal-notice{border-radius:7px;padding:14px 16px;margin-bottom:18px;border:1px solid currentColor;font-weight:600}
+.vcd-portal-success{color:var(--success);background:#edf9f1}
+.vcd-portal-error{color:var(--danger);background:#fff0ef}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--brand-dark);font-weight:700;padding:6px 0}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:18px 8px}
+@media(min-width:600px){.vcd-portal-upload button{width:auto;min-width:200px}}
+@media(max-width:420px){.vcd-portal-main{padding:18px 12px 36px}.vcd-portal-card{padding:16px}.vcd-portal-card-head{flex-direction:column;gap:8px}}

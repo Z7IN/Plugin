@@ -1,0 +1,79 @@
+name: Deploy to WordPress host
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: GitHub environment to use
+        required: true
+        type: choice
+        options: [staging, production]
+        default: staging
+      dry_run:
+        description: Build and validate without contacting the host
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run release:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deploy-package-${{ inputs.environment }}-${{ github.run_id }}
+          path: dist/*.zip
+          retention-days: 7
+
+  deploy:
+    if: ${{ !inputs.dry_run }}
+    needs: package
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: deploy-package-${{ inputs.environment }}-${{ github.run_id }}
+          path: dist
+      - name: Install deployment prerequisites
+        run: sudo apt-get update && sudo apt-get install -y openssh-client unzip coreutils
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+      - name: Deploy with backup and rollback
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_RELEASES_DIR: ${{ secrets.DEPLOY_RELEASES_DIR }}
+          WP_CLI: ${{ secrets.WP_CLI || 'wp' }}
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+          PLUGIN_SLUG: vendor-credential-desk
+          CI: 'true'
+        run: bash scripts/deploy-ssh.sh dist/vendor-credential-desk-*.zip

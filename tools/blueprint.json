@@ -1,0 +1,15 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/admin.php?page=vcd-dashboard",
+  "login": true,
+  "steps": [
+    {
+      "step": "activatePlugin",
+      "pluginPath": "/wordpress/wp-content/plugins/vendor-credential-desk/vendor-credential-desk.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $repo = vcd_repository(); $profiles = $repo->get_profiles(); $email = 'live-vendor@example.com'; $vendor = $repo->find_vendor_by_email($email); if (!$vendor) { $id = $repo->save_vendor(array('name'=>'Harbor Property Services','contact_name'=>'Morgan Lee','email'=>$email,'profile_id'=>$profiles[0]->id)); } else { $id = $vendor->id; } $v2 = $repo->save_vendor(array('name'=>'Northgate Events','contact_name'=>'Riley Chen','email'=>'events@example.com','profile_id'=>$profiles[1]->id)); $tokens = new VCD_Tokens(); $portal = $tokens->url($tokens->issue($id)); file_put_contents('/tools/portal-url.txt', $portal); echo 'seeded';"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+# Dependencies and runtime caches
+node_modules/
+vendor/
+.phpunit.result.cache
+.php-cs-fixer.cache
+composer.lock
+
+# Build and release artifacts
+dist/*
+!dist/.gitkeep
+build/
+*.zip
+*.tar.gz
+*.sha256
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.ppk
+secrets/
+auth.json
+
+# WordPress/local runtime state
+.wp-playground/
+wp-content/
+vcd-private/
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# Test artifacts and personally identifiable fixtures
+artifacts/
+test-results/
+playwright-report/
+screenshots/
+tmp/
+tools/portal-url.txt
+tools/vendor-credential-desk.zip
+*.csv
+!tests/fixtures/*.csv.example
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

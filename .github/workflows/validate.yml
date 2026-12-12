@@ -1,0 +1,64 @@
+name: Validate and package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test PHP ${{ matrix.php }} / WordPress ${{ matrix.wordpress }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            wordpress: latest
+            suites: smoke,status,csv,files-tokens,reminders,reliability,regression-r1,regression-r2,export-privacy
+          - php: '7.4'
+            wordpress: '6.5'
+            suites: regression-r1,regression-r2,export-privacy
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked development dependencies
+        run: npm ci
+
+      - name: Lint plugin PHP
+        run: npm run lint
+
+      - name: Run test suites
+        run: node scripts/run-tests.mjs --php ${{ matrix.php }} --wp ${{ matrix.wordpress }} --suites ${{ matrix.suites }}
+
+      - name: Build release ZIP
+        run: npm run build
+
+      - name: Verify ZIP integrity against source
+        run: npm run release:check
+
+      - name: Upload release artifact
+        if: matrix.php == '8.2'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-credential-desk-${{ github.sha }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          retention-days: 30
+          if-no-files-found: error

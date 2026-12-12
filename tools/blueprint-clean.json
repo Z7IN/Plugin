@@ -1,0 +1,17 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/admin.php?page=vcd-dashboard",
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginZipFile": {
+        "resource": "vfs",
+        "path": "/tools/vendor-credential-desk.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    }
+  ]
+}

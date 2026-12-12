@@ -1,0 +1,20 @@
+{
+  "name": "vendor-credential-desk/vendor-credential-desk",
+  "description": "Vendor credential requests, review, renewal reminders, and audit workflows for WordPress.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "php-parallel-lint/php-parallel-lint": "^1.4"
+  },
+  "config": {
+    "allow-plugins": {},
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "parallel-lint --exclude vendor --exclude dist --exclude node_modules vendor-credential-desk",
+    "lint:compat": "parallel-lint --exclude vendor --exclude dist --exclude node_modules vendor-credential-desk"
+  }
+}
