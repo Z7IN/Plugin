@@ -147,6 +147,7 @@
 - **Result**: `pass` for the narrow process-lifecycle review.
 - **Evidence**: Fresh read-only review confirmed the child `exit` event stores code and signal, readiness fails for code 0/null exits, cleanup uses the same state without a blind timeout, and no new concrete process-handling defect was found. Stale review wording and I-12 evidence were corrected.
 - **CI closure**: GitHub Actions run `49403361310` on `a97ad90` completed successfully for PHP 8.2/current WP and PHP 7.4/WP 6.5, including Chromium E2E, ZIP build/integrity, and artifact upload. The follow-up manifest/lockfile alignment was verified locally with clean `npm ci`.
+- **Deployment dry run**: Manual Deploy workflow `49405823859` on `9a51067` completed `package` successfully and skipped `deploy` because `dry_run=true`; no host was contacted. Repository metadata confirmed zero Actions secrets and zero environments.
 - **Remaining acceptance evidence**: Production host/SMTP/MySQL checks remain external deployment gates.
 
 ### Final acceptance reconciliation
