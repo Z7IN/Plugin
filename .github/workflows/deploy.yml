@@ -39,7 +39,7 @@ jobs:
       - run: npm run test:e2e:server
       - run: npm run build
       - run: npm run release:check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: deploy-package-${{ inputs.environment }}-${{ github.run_id }}
           path: dist/*.zip
