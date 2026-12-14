@@ -38,10 +38,10 @@
   - **Covers**: AC-13
   - **Evidence**: Final 28-entry ZIP matches source with zero mismatches, SHA256 `02F7414F78403A40F5A042A13143F96E6EDC3336A68FCEB27284082107F951D2`; clean Blueprint install passed. PHP 7.4/WP 6.5 and PHP 8.2/current WP test suites passed.
 
-- [ ] CP-R7: Authorization evidence is falsifiable across allowed and denied direct callbacks, privileged actions with valid nonces, and real anonymous/subscriber/manager HTTP sessions on supported PHP targets.
+- [x] CP-R7: Authorization evidence is falsifiable across allowed and denied direct callbacks, privileged actions with valid nonces, and real anonymous/subscriber/manager HTTP sessions on supported PHP targets.
   - **Type**: `rule`
   - **Covers**: AC-9, NFR-1, TR-11.1, TR-I-6.1
-  - **Evidence**: I-9 HTTP/direct tests and I-10 administrator rendering completed (50 authorization checks on each PHP target, 42 E2E assertions). Review R8 judged the authorization evidence sufficient; final checkbox closure awaits current-tree CI.
+  - **Evidence**: I-9/I-10 direct and HTTP tests (50 authorization checks on each PHP target, 42 E2E assertions) passed. Review R8 judged the evidence sufficient. GitHub Actions run `49403361310` on `a97ad90` passed both PHP targets, Chromium E2E, release build/integrity, and artifact upload.
 
 ## Review History
 
@@ -146,7 +146,8 @@
 
 - **Result**: `pass` for the narrow process-lifecycle review.
 - **Evidence**: Fresh read-only review confirmed the child `exit` event stores code and signal, readiness fails for code 0/null exits, cleanup uses the same state without a blind timeout, and no new concrete process-handling defect was found. Stale review wording and I-12 evidence were corrected.
-- **Remaining acceptance evidence**: Current-tree GitHub Actions status is pending the authorized commit/push. Production host/SMTP/MySQL checks remain external deployment gates.
+- **CI closure**: GitHub Actions run `49403361310` on `a97ad90` completed successfully for PHP 8.2/current WP and PHP 7.4/WP 6.5, including Chromium E2E, ZIP build/integrity, and artifact upload. The follow-up manifest/lockfile alignment was verified locally with clean `npm ci`.
+- **Remaining acceptance evidence**: Production host/SMTP/MySQL checks remain external deployment gates.
 
 ### Final acceptance reconciliation
 
