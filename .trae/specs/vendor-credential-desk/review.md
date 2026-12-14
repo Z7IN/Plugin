@@ -38,6 +38,11 @@
   - **Covers**: AC-13
   - **Evidence**: Final 28-entry ZIP matches source with zero mismatches, SHA256 `02F7414F78403A40F5A042A13143F96E6EDC3336A68FCEB27284082107F951D2`; clean Blueprint install passed. PHP 7.4/WP 6.5 and PHP 8.2/current WP test suites passed.
 
+- [ ] CP-R7: Authorization evidence is falsifiable across allowed and denied direct callbacks, privileged actions with valid nonces, and real anonymous/subscriber/manager HTTP sessions on supported PHP targets.
+  - **Type**: `rule`
+  - **Covers**: AC-9, NFR-1, TR-11.1, TR-I-6.1
+  - **Evidence**: I-9 HTTP/direct tests and I-10 administrator rendering completed (50 authorization checks on each PHP target, 42 E2E assertions). Review R8 judged the authorization evidence sufficient; final checkbox closure awaits current-tree CI.
+
 ## Review History
 
 ### Review R1
@@ -101,9 +106,55 @@
 - **Evidence**: Fresh independent reviewer confirmed `wp_date(..., wp_timezone())` fix, 19/19 regression checks on PHP 8.2 and PHP 7.4, and final ZIP/source equality across 28 entries. No new obvious release-blocking regression.
 - **Residual external validation**: Production MySQL/MariaDB behavior, real SMTP delivery, true concurrent-worker/load testing, full authenticated HTTP role/CSRF matrix, and comprehensive keyboard/accessibility audit were not executed. These are deployment/validation gaps, not claimed code failures.
 
+### Review R6
+
+- **Result**: `fail`
+- **Evidence**: Fresh-context read-only review of the new authorization gates, test fixtures, E2E script, and release builder found no concrete plugin authorization bypass, unsafe test-helper exposure, PHP 7.4 syntax incompatibility, or ZIP path/source-byte defect. Four verification-quality findings prevent the expanded authorization claim from passing:
+  - R6-1 (`medium`): denied action tests omitted nonces, so a nonce failure could be mistaken for a capability denial.
+  - R6-2 (`medium`): anonymous E2E accepted any redirect under Playground auto-login without verifying that it targeted `wp-login.php`.
+  - R6-3 (`low`): allowed-renderer assertions recomputed the capability check and never invoked allowed callbacks, so overrestrictive gates could pass.
+  - R6-4 (`low`): PHP 7.4/WP 6.5 did not run the new authorization suite.
+- **Route**: Materialize I-9, strengthen the tests, add real HTTP role/CSRF coverage, rerun both PHP targets and browser E2E, then request fresh Review R7.
+
+### Review R7
+
+- **Result**: `fail`
+- **Evidence**: Fresh-context read-only review found no concrete authorization bypass: all seven renderers have the correct gates, privileged actions verify capability before nonce processing, and downloads are separately gated. Four evidence/tooling gaps remain:
+  - R7-1 (`medium`): administrator settings renderer was capability-checked but never successfully invoked; I-9's “every allowed renderer executes” evidence was overstated.
+  - R7-2 (`low`): `--suites ','` produced an empty selection and a false successful run.
+  - R7-3 (`low`): `VCD_VERSION` override could build an alternate-named archive while `release:check` checked only the source-version archive.
+  - R7-4 (`low`): E2E readiness timeout exited before the normal Windows process-tree cleanup.
+- **Positive observations**: Anonymous/session identity/role HTTP assertions, valid-nonce denials, portal CSRF state check, helper test-only exposure, pinned Chromium, and release source equality were judged sound. Current-tree CI evidence remains pending because changes were not yet pushed.
+- **Route**: Materialize I-10 for all four findings, rerun authorization on both PHP targets, validate empty-suite rejection and version override behavior, then request fresh Review R8 and current-tree CI.
+
+### Review R8
+
+- **Result**: `fail`
+- **Evidence**: Fresh review confirmed R7-1, R7-2, and R7-4 resolved and R7-3 mostly resolved. No concrete plugin authorization bypass or regression found. Two low-severity false-success paths remained:
+  - R8-1: a server exiting with code 0 before readiness caused the wrapper to exit 0 without running browser checks.
+  - R8-2: the checksum filename comparison interpolated the version into a regex without escaping dots, allowing lookalike filenames such as `0x1y1`.
+- **CP-R7**: Reviewer judged the authorization evidence sufficient based on inspected code and recorded 50-check/42-assertion results; final checkbox closure remained pending current-tree CI.
+- **Route**: Materialize I-11 for the two exactness fixes, focused negative controls, current-tree CI, then fresh Review R9.
+
+### Review R9
+
+- **Result**: `fail`
+- **Evidence**: Exact checksum digest/basename comparison passed review. The code-0 pre-readiness case now fails correctly. One process-lifecycle gap remained: a signal-terminated child has `exitCode === null` and `signalCode !== null`, so the readiness loop and cleanup did not detect that exit promptly. A stale CP-R7 evidence phrase still referred to pending Review R8.
+- **Route**: Materialize I-12 to track the actual child `exit` event (code and signal), use it in readiness/cleanup, update the stale evidence, rerun signal controls, then request fresh Review R10.
+
+### Review R10
+
+- **Result**: `pass` for the narrow process-lifecycle review.
+- **Evidence**: Fresh read-only review confirmed the child `exit` event stores code and signal, readiness fails for code 0/null exits, cleanup uses the same state without a blind timeout, and no new concrete process-handling defect was found. Stale review wording and I-12 evidence were corrected.
+- **Remaining acceptance evidence**: Current-tree GitHub Actions status is pending the authorized commit/push. Production host/SMTP/MySQL checks remain external deployment gates.
+
 ### Final acceptance reconciliation
 
-- Backend/regression totals: status 48, CSV 13, files/tokens 17, reminders 15, reliability 11, R1 17, R2/R3 19, export/privacy 11 = **151 explicit assertions, 0 failures**, plus schema/smoke assertions.
+- PHP 8.2: status 48, authorization 50, CSV 13, files/tokens 17, reminders 15, reliability 11, R1 17, R2/R3 19, export/privacy 11 = **201 explicit assertions, 0 failures**, plus schema/smoke assertions.
+- PHP 7.4/WordPress 6.5: authorization 50, R1 17, R2/R3 19, export/privacy 11 = **97 assertions, 0 failures**.
+- Browser/HTTP E2E: **42 checks passed** on source and an extracted release build in earlier runs; the final source workflow also printed all 42 passes.
 - Syntax: 25 plugin PHP files parsed with 0 failures; PHP 7.4/WordPress 6.5 compatibility checks passed.
+- Release: 28 source-identical files, SHA256 `c97014ec9957915234ffba22655618c26d02baefb5800e744598abfa1200d19e`; version metadata and checksum filename/digest verified.
+- Deployment mechanics: checksum rejection, successful replacement/ZIP cleanup, and activation-failure rollback passed local mock scenarios. Real SSH/WP-CLI/host execution remains unverified.
 - Live smoke: nonempty vendor list/detail, Exceptions owner/review filters, Message Log, valid isolated portal, invalid-token 403, and 376px layout all verified.
 - Commercial audience metrics remain unmeasured; no claim of paid pilots, product-market fit, or consistent revenue is made.

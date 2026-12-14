@@ -475,6 +475,18 @@ class VCD_Admin {
 	}
 
 	/**
+	 * Gate every registered admin page, including direct callback invocation.
+	 *
+	 * @param string $capability Required capability.
+	 * @return void
+	 */
+	private function require_page_cap( $capability = 'vcd_view' ) {
+		if ( ! current_user_can( $capability ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'vendor-credential-desk' ), 403 );
+		}
+	}
+
+	/**
 	 * Render admin notice.
 	 *
 	 * @return void
@@ -497,7 +509,6 @@ class VCD_Admin {
 			'mail_failed'      => array( 'error', __( 'WordPress did not accept the email. Check SMTP and retry from the message log.', 'vendor-credential-desk' ) ),
 			'settings_saved'   => array( 'success', __( 'Settings saved.', 'vendor-credential-desk' ) ),
 			'mail_accepted'    => array( 'success', __( 'WordPress accepted the test email. Actual delivery must be confirmed with your SMTP/mail provider.', 'vendor-credential-desk' ) ),
-			'mail_failed'      => array( 'error', __( 'The test email failed at the WordPress mail handoff. Configure SMTP and try again.', 'vendor-credential-desk' ) ),
 			'retried'          => array( 'success', __( 'The failed message was retried and accepted by WordPress.', 'vendor-credential-desk' ) ),
 			'scan_complete'    => array( 'success', sprintf( __( 'Reminder scan complete. Accepted digests: %d.', 'vendor-credential-desk' ), isset( $_GET['summary'] ) ? (int) $_GET['summary'] : 0 ) ),
 			'import_complete'  => array( 'success', sprintf( __( 'Import complete: %1$d created, %2$d updated, %3$d credential rows, %4$d errors.', 'vendor-credential-desk' ), isset( $_GET['created'] ) ? (int) $_GET['created'] : 0, isset( $_GET['updated'] ) ? (int) $_GET['updated'] : 0, isset( $_GET['credentials'] ) ? (int) $_GET['credentials'] : 0, isset( $_GET['errors'] ) ? (int) $_GET['errors'] : 0 ) ),
@@ -514,6 +525,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_dashboard() {
+		$this->require_page_cap();
 		$this->render_notice();
 		$settings = vcd_settings();
 		$counts = $this->queue->reason_counts( array( 'status' => 'active' ) );
@@ -541,6 +553,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_vendors() {
+		$this->require_page_cap();
 		$this->render_notice();
 		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
 		if ( 'edit' === $action || 'new' === $action ) {
@@ -579,6 +592,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_exceptions() {
+		$this->require_page_cap();
 		$this->render_notice();
 		$filters = array(
 			'search' => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '',
@@ -608,6 +622,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_requirements() {
+		$this->require_page_cap( 'vcd_manage' );
 		$this->render_notice();
 		$types = $this->repository->get_types();
 		$profiles = $this->repository->get_profiles();
@@ -621,6 +636,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_messages() {
+		$this->require_page_cap();
 		$this->render_notice();
 		$status = isset( $_GET['mstatus'] ) ? sanitize_key( wp_unslash( $_GET['mstatus'] ) ) : '';
 		$vendor_filter = isset( $_GET['vendor'] ) ? (int) $_GET['vendor'] : 0;
@@ -636,6 +652,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_data() {
+		$this->require_page_cap( 'vcd_manage' );
 		$this->render_notice();
 		$preview = get_transient( 'vcd_import_' . get_current_user_id() );
 		include VCD_PLUGIN_DIR . 'templates/admin-data.php';
@@ -647,6 +664,7 @@ class VCD_Admin {
 	 * @return void
 	 */
 	public function render_settings() {
+		$this->require_page_cap( 'vcd_settings' );
 		$this->render_notice();
 		$settings = vcd_settings();
 		$cron_next = wp_next_scheduled( 'vcd_daily_reminders' );

@@ -34,12 +34,15 @@ The local site uses WordPress Playground and does not require MySQL, PHP, or a w
 
 | Command | Coverage |
 |---|---|
-| `npm test` | All nine suites on PHP 8.2/current WordPress |
-| `npm run test:php74` | Key regression suites on PHP 7.4/WordPress 6.5 |
+| `npm test` | All ten suites on PHP 8.2/current WordPress, with completion-marker verification |
+| `npm run test:php74` | Authorization and key regression/privacy suites on PHP 7.4/WordPress 6.5 |
+| `npm run test:e2e:server` | Starts an isolated logged-out Playground on port 9410 and runs 42 browser/HTTP checks, then stops it |
 | `npm run lint` | Token/parse validation for all plugin PHP files |
-| `npm run release:check` | ZIP paths and byte-for-byte source equality |
+| `npm run release:check` | Version metadata, ZIP paths, byte-for-byte source equality, and SHA-256 checksum file |
 
-Tests use a test-only `pre_wp_mail` transport. They do not prove real SMTP delivery, MySQL behavior, production cron reliability, true concurrent-worker performance, or full HTTP role/CSRF coverage. Those checks remain required on staging before production use.
+For an already-running test server at `http://127.0.0.1:9400`, use `npm run test:e2e`. Set `E2E_BASE_URL` or `CHROME_PATH` when using another URL or Chrome location. `E2E_PORT` changes the isolated runner port; `E2E_READY_ATTEMPTS` is reserved for startup-timeout testing. The E2E helper is activated only by the local blueprint and refuses to operate unless `VCD_TESTING` is true.
+
+Tests use a test-only `pre_wp_mail` transport. They do not prove real SMTP delivery, MySQL behavior, production cron reliability, true concurrent-worker performance, or an exhaustive invalid-nonce/cross-vendor matrix for every write/download route. Those checks remain required on staging before production use.
 
 ## Repository layout
 

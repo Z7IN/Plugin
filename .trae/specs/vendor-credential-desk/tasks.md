@@ -174,7 +174,7 @@
 ## Task 11: Execute full security and compatibility verification
 
 - **Status**: `completed`
-- **Completion Evidence**: Independent R1–R5 reviews resolved all actionable findings; PHP 7.4/WP 6.5 and 8.2/current WP tests pass. MySQL, real SMTP, true concurrency/load, and full HTTP role/CSRF matrix remain external deployment checks.
+- **Completion Evidence**: Independent R1–R5 reviews resolved all actionable findings; PHP 7.4/WP 6.5 and 8.2/current WP tests pass. R6–R8 added direct/HTTP role and representative CSRF coverage. MySQL, real SMTP, true concurrency/load, and an exhaustive every-write-route invalid-nonce/cross-vendor matrix remain external deployment checks.
 - **Priority**: high
 - **Depends On**: Task 8, Task 9, Task 10
 - **Description**:
@@ -334,13 +334,97 @@
   - R2/R3 suite now 19 checks, 0 failures on PHP 8.2 and PHP 7.4, including actual retry item rows, omitted-type exclusion, non-UTC fresh/stale claims, and manager capability.
   - Review R5 passed; final ZIP SHA256 `02F7414F78403A40F5A042A13143F96E6EDC3336A68FCEB27284082107F951D2`, 28 entries, 0 mismatches.
 
+## Issue I-12: Track signal-only E2E server exits
+
+- **Status**: `completed`
+- **Completion Evidence**:
+  - The child `exit` listener records `{code, signal}`; readiness and cleanup both use that state rather than `exitCode` alone.
+  - Controls for code-0 and terminated child processes exited wrapper status 1 with “no browser checks ran” in approximately 5.1–5.3 seconds, below the 9-second bound for an unnecessary 10-second cleanup timeout. Windows represented the tested terminations as code 1/signal none; POSIX signal-only exits are handled by the same event state and log the signal.
+  - CP-R7 evidence now references R8's sufficiency assessment rather than pending R8. `node --check` and `git diff --check` pass.
+- **Priority**: high
+- **Depends On**: I-11
+- **Discovered By**: Review R9
+- **Description**:
+  - Record the child process `exit` event's code and signal instead of relying only on `exitCode`.
+  - Use the recorded state in readiness failure and cleanup; correct stale review evidence.
+- **Acceptance Criteria Addressed**: NFR-3
+- **Test Requirements**:
+  - `rule` TR-I-12.1: Code-0 and signal-only pre-readiness exits both produce nonzero wrapper failure and no E2E success output.
+  - `rule` TR-I-12.2: Cleanup recognizes an already-exited child without waiting for its timeout.
+
+## Issue I-11: Close Review R8 exact-match false-success paths
+
+- **Status**: `completed`
+- **Completion Evidence**:
+  - A temporary fake server printed a clean exit before readiness; the real wrapper logic reported “no browser checks ran” and exited 1 instead of 0.
+  - A checksum file with the correct SHA-256 but basename `vendor-credential-desk-0x1y1.zip` was rejected by exact string comparison. Restoring the legitimate basename passed `release:check`: 28 files, SHA256 `c97014ec9957915234ffba22655618c26d02baefb5800e744598abfa1200d19e`.
+  - JavaScript syntax and `git diff --check` pass. These changes affect test/release tooling only; no plugin PHP or browser workflow changed after the green 50-check/42-assertion runs.
+- **Priority**: high
+- **Depends On**: I-10
+- **Discovered By**: Review R8
+- **Description**:
+  - Treat every server exit before E2E readiness as failure, including exit code 0, and run shared cleanup.
+  - Compare the checksum hash and expected ZIP basename as exact strings rather than an unescaped regular expression.
+- **Acceptance Criteria Addressed**: NFR-3, TR-12.1
+- **Test Requirements**:
+  - `rule` TR-I-11.1: A server that exits 0 before readiness produces nonzero wrapper status and no E2E success output.
+  - `rule` TR-I-11.2: A lookalike checksum basename with wildcard-substituted version characters is rejected; the legitimate checksum passes.
+
+## Issue I-10: Close Review R7 test and release false-success paths
+
+- **Status**: `completed`
+- **Completion Evidence**:
+  - Authorization now performs seven additional successful administrator renderer invocations: 50 checks, 0 failures on PHP 8.2/current WP and PHP 7.4/WP 6.5, including settings. All ten PHP 8.2 suites and PHP 7.4 authorization/R1/R2/export-privacy pass.
+  - `--suites ','` exits 2 with “No test suites selected” and no success message; unknown suites also exit 2.
+  - `VCD_VERSION` override was removed from `build.mjs`; PowerShell `-Version` override was removed. A control run with `VCD_VERSION=9.9.9` built only 0.1.1 and created no 9.9.9 archive. `release:check` now verifies the `.sha256` filename/digest; a deliberately wrong checksum was rejected and the correct file restored.
+  - Readiness timeout uses the shared cleanup routine. A one-attempt test exited 1 and left no listener on port 9411. Normal E2E completion also stopped the 9410 listener. Cold-start allowance increased to 72 attempts with 30-second fixture request timeouts after a slow local start.
+  - Final E2E printed `E2E PASS: 42 checks`; the local wrapper subsequently reported a TRAE NVIDIA-file sandbox restriction. No browser assertion failed. Final source ZIP remains 28 source-identical files, SHA256 `c97014ec9957915234ffba22655618c26d02baefb5800e744598abfa1200d19e`.
+- **Priority**: high
+- **Depends On**: I-9
+- **Discovered By**: Review R7
+- **Description**:
+  - Execute all seven admin renderers successfully as administrator, including settings.
+  - Reject an empty suite selection before running or reporting success.
+  - Remove/constrain release version overrides and ensure the checker validates the emitted artifact.
+  - Share normal Windows process-tree cleanup on E2E readiness timeout.
+- **Acceptance Criteria Addressed**: NFR-1, NFR-3, TR-11.1, TR-12.1
+- **Test Requirements**:
+  - `rule` TR-I-10.1: Administrator invocation of every renderer completes without denial, including `render_settings`; authorization passes on PHP 8.2 and 7.4.
+  - `rule` TR-I-10.2: `--suites ','` and an omitted/blank selection exit nonzero before any success message.
+  - `rule` TR-I-10.3: Mismatched release override is rejected or cannot redirect validation; final ZIP/checksum/source equality passes.
+  - `rule` TR-I-10.4: Readiness timeout invokes the same tree cleanup as normal completion and does not leave the E2E listener active.
+
+## Issue I-9: Make authorization evidence falsifiable and repeatable
+
+- **Status**: `completed`
+- **Completion Evidence**:
+  - `authorization.php`: 43 checks in the original I-9 run, expanded to 50 in I-10; 0 failures on PHP 8.2/current WP and PHP 7.4/WP 6.5. Manager allowed/denied renderers, administrator renderers after I-10, denied callbacks, and valid-nonce privileged actions are exercised; invalid CSRF reaches nonce verification after the capability gate.
+  - Browser/HTTP E2E: 42 checks passed against source and an extracted release build. Verified real anonymous-to-login redirect, all seven screens for subscriber and manager roles, valid-nonce privilege denials, invalid admin/portal nonces with no pending upload, and the complete request/upload/reject/replace/approve/export/download workflow.
+  - `run-tests.mjs` requires a successful nonzero assertion/completion marker for every suite; unknown suites fail. PHP 8.2 all ten suites and PHP 7.4 authorization/R1/R2/export-privacy pass.
+  - Release metadata header, `VCD_VERSION`, and `package.json` now agree at 0.1.1; `release:check` enforces this. The I-9 ZIP SHA256 was `f86912e631edffe6b4d7a142e74edae55dba4c134cc6f50c3646c40d572511b7`; rebuilding after tooling-only I-10 changes produced the current hash recorded there.
+  - Local-only wrapper caveat: packaged E2E printed all 42 passes; one run then received a TRAE sandbox GPU/driver write restriction. The final source-server run exited 0 with all 42 passes. GitHub Actions will provide the independent clean-runner exit result.
+- **Priority**: high
+- **Depends On**: I-6
+- **Discovered By**: Review R6
+- **Description**:
+  - Supply valid nonces in denied privileged-action tests and require the final suite summary so an early successful redirect cannot hide skipped checks.
+  - Assert anonymous admin requests redirect to WordPress login rather than accepting the Playground auto-login bootstrap redirect.
+  - Invoke every allowed renderer under output buffering in addition to testing denied direct callbacks.
+  - Run authorization on PHP 7.4/WP 6.5 and add real anonymous/subscriber/manager HTTP route and CSRF checks.
+- **Acceptance Criteria Addressed**: AC-9, NFR-1, TR-11.1, TR-I-6.1
+- **Test Requirements**:
+  - `rule` TR-I-9.1: Each denied action carries a valid nonce for the acting user and fails on capability before processing; the suite reaches and prints its final summary.
+  - `rule` TR-I-9.2: Real HTTP sessions observe 403 for all subscriber admin screens, manager settings, and unauthorized actions; allowed manager screens return 200; anonymous admin requests redirect to `wp-login.php`.
+  - `rule` TR-I-9.3: Allowed renderer invocations complete without a 403 exception, and denied invocations throw the mapped 403; authorization passes on PHP 8.2/current WP and PHP 7.4/WP 6.5.
+  - `rule` TR-I-9.4: Missing/invalid CSRF nonces are rejected for representative admin and portal writes without changing records.
+
 ## Issue I-6: Add realistic HTTP regression and runtime/release verification
 
 - **Status**: `completed`
 - **Completion Evidence**:
   - PHP 8.2/current WP and PHP 7.4/WP 6.5 suites pass; clean ZIP Blueprint install passes.
   - Live nonempty admin/vendor/portal smoke and mobile layout verified.
-  - Residual external checks explicitly recorded: MySQL, real SMTP, true concurrency/load, full HTTP role/CSRF matrix, comprehensive accessibility audit.
+  - Residual external checks explicitly recorded: MySQL, real SMTP, true concurrency/load, exhaustive every-route CSRF/cross-vendor coverage, comprehensive accessibility audit. Representative HTTP role/CSRF coverage was added under I-9/I-10.
 - **Priority**: high
 - **Depends On**: I-1, I-2, I-3, I-4, I-5
 - **Discovered By**: Review R1, verification gaps

@@ -3,7 +3,7 @@
  * Plugin Name: Vendor Credential Desk
  * Plugin URI: https://example.com/vendor-credential-desk
  * Description: Vendor credential requests, renewal reminders, human review, and explainable exception reporting for WordPress.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: Vendor Credential Desk

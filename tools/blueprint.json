@@ -1,11 +1,14 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "landingPage": "/wp-admin/admin.php?page=vcd-dashboard",
-  "login": true,
   "steps": [
     {
       "step": "activatePlugin",
       "pluginPath": "/wordpress/wp-content/plugins/vendor-credential-desk/vendor-credential-desk.php"
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "/wordpress/wp-content/plugins/vcd-e2e-plugin/vcd-e2e-helper.php"
     },
     {
       "step": "runPHP",

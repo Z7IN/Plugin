@@ -23,10 +23,10 @@ jobs:
         include:
           - php: '8.2'
             wordpress: latest
-            suites: smoke,status,csv,files-tokens,reminders,reliability,regression-r1,regression-r2,export-privacy
+            suites: smoke,status,authorization,csv,files-tokens,reminders,reliability,regression-r1,regression-r2,export-privacy
           - php: '7.4'
             wordpress: '6.5'
-            suites: regression-r1,regression-r2,export-privacy
+            suites: authorization,regression-r1,regression-r2,export-privacy
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -45,6 +45,14 @@ jobs:
 
       - name: Run test suites
         run: node scripts/run-tests.mjs --php ${{ matrix.php }} --wp ${{ matrix.wordpress }} --suites ${{ matrix.suites }}
+
+      - name: Install Playwright Chromium
+        if: matrix.php == '8.2'
+        run: node node_modules/playwright-core/cli.js install chromium
+
+      - name: Run browser and HTTP authorization E2E
+        if: matrix.php == '8.2'
+        run: npm run test:e2e:server
 
       - name: Build release ZIP
         run: npm run build

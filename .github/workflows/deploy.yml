@@ -34,6 +34,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Install Playwright Chromium
+        run: node node_modules/playwright-core/cli.js install chromium
+      - run: npm run test:e2e:server
       - run: npm run build
       - run: npm run release:check
       - uses: actions/upload-artifact@v4

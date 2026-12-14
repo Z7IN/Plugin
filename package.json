@@ -10,15 +10,19 @@
   "scripts": {
     "test": "node scripts/run-tests.mjs",
     "test:php82": "node scripts/run-tests.mjs --php 8.2 --wp latest",
-    "test:php74": "node scripts/run-tests.mjs --php 7.4 --wp 6.5 --suites regression-r1,regression-r2,export-privacy",
+    "test:php74": "node scripts/run-tests.mjs --php 7.4 --wp 6.5 --suites authorization,regression-r1,regression-r2,export-privacy",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:e2e:server": "node scripts/start-e2e-server.mjs",
     "lint": "node scripts/run-playground.mjs tools/lint.php --php 8.2 --wp latest",
-    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "build": "node scripts/build.mjs",
+    "build:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
     "release:check": "node scripts/check-release.mjs",
     "dev": "node scripts/serve.mjs",
     "deploy:ssh": "bash scripts/deploy-ssh.sh"
   },
   "devDependencies": {
     "@wp-playground/cli": "3.1.68",
-    "adm-zip": "0.5.16"
+    "adm-zip": "0.5.16",
+    "playwright-core": "1.56.1"
   }
 }

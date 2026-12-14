@@ -1,7 +1,5 @@
 [CmdletBinding()]
-param(
-    [string]$Version = ''
-)
+param()
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
@@ -12,14 +10,20 @@ $MainFile = Join-Path $Source 'vendor-credential-desk.php'
 if (-not (Test-Path $MainFile)) {
     throw "Plugin entry point not found: $MainFile"
 }
-if (-not $Version) {
-    $mainContents = Get-Content -LiteralPath $MainFile -Raw
-    $match = [regex]::Match($mainContents, "VCD_VERSION[^0-9]+([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)")
-    if (-not $match.Success) { throw 'Unable to determine VCD_VERSION.' }
-    $Version = $match.Groups[1].Value
-}
+$mainContents = Get-Content -LiteralPath $MainFile -Raw
+$match = [regex]::Match($mainContents, "VCD_VERSION[^0-9]+([0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?)")
+if (-not $match.Success) { throw 'Unable to determine VCD_VERSION.' }
+$Version = $match.Groups[1].Value
 if ($Version -notmatch '^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$') {
     throw "Invalid semantic version: $Version"
+}
+$headerMatch = [regex]::Match($mainContents, '(?m)^\s*\*\s*Version:\s*(\S+)\s*$')
+if (-not $headerMatch.Success -or $headerMatch.Groups[1].Value -ne $Version) {
+    throw "Plugin header Version does not match VCD_VERSION $Version."
+}
+$package = Get-Content -LiteralPath (Join-Path $Root 'package.json') -Raw | ConvertFrom-Json
+if ($package.version -ne $Version) {
+    throw "package.json version $($package.version) does not match VCD_VERSION $Version."
 }
 
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
@@ -34,7 +38,7 @@ try {
     try {
         Get-ChildItem -LiteralPath $Source -Recurse -File | ForEach-Object {
             $relative = $_.FullName.Substring($Source.Length + 1).Replace('\', '/')
-            if ($relative -match '(^|/)(node_modules|vendor|tests|tools|dist)(/|$)' -or $relative -match '(^|/)\.') {
+            if ($relative -match '(^|/)(node_modules|vendor|tests|tools|dist)(/|$)' -or $relative -match '(^|/)\.' -or $relative -match '(^|/)(composer\.json|composer\.lock|package\.json|package-lock\.json|README\.md)$') {
                 throw "Unexpected development file in plugin source: $relative"
             }
             [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
